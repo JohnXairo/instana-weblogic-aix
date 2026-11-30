@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<weblogic-web-app
+    xmlns="http://xmlns.oracle.com/weblogic/weblogic-web-app"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://xmlns.oracle.com/weblogic/weblogic-web-app
+        http://xmlns.oracle.com/weblogic/weblogic-web-app/1.9/weblogic-web-app.xsd">
+
+  <!-- Context root de la aplicacion -->
+  <context-root>/instana-lab</context-root>
+
+  <container-descriptor>
+    <!--
+      prefer-web-inf-classes: true hace que las clases del WAR tengan
+      precedencia sobre las del servidor — necesario para evitar conflictos
+      con librerias del classpath de WebLogic.
+    -->
+    <prefer-web-inf-classes>true</prefer-web-inf-classes>
+  </container-descriptor>
+
+  <session-descriptor>
+    <timeout-secs>300</timeout-secs>
+    <cookie-name>INSTANALABSESSIONID</cookie-name>
+  </session-descriptor>
+
+</weblogic-web-app>
