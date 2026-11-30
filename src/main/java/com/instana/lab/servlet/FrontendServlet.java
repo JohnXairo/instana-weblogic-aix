@@ -5,7 +5,6 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
@@ -82,9 +81,9 @@ public class FrontendServlet extends HttpServlet {
 
         resp.setContentType("text/plain;charset=UTF-8");
         resp.setStatus(HttpServletResponse.SC_OK);
-        PrintWriter pw = resp.getWriter();
-        pw.print(sb);
-        pw.flush();
+        try (PrintWriter pw = resp.getWriter()) {
+            pw.print(sb);
+        }
     }
 
     @Override
@@ -96,7 +95,6 @@ public class FrontendServlet extends HttpServlet {
     // -----------------------------------------------------------------------
     // Realiza un GET HTTP usando java.net.HttpURLConnection.
     // Este es el punto exacto que instrumenta el sensor UrlConnectionExit.
-    // Compatible con Java 8 (sin readAllBytes()).
     // -----------------------------------------------------------------------
     private String httpGet(String urlStr) throws IOException {
         URL url = new URL(urlStr);
@@ -114,21 +112,11 @@ public class FrontendServlet extends HttpServlet {
                     : conn.getErrorStream();
 
             if (is == null) return "[HTTP " + status + " - sin cuerpo]";
-            return readStream(is);
+            byte[] bytes = is.readAllBytes(); // Java 9+ — OK con JDK 11
+            return new String(bytes, StandardCharsets.UTF_8);
         } finally {
             conn.disconnect();
         }
-    }
-
-    // Lee un InputStream completo — compatible con Java 8
-    private static String readStream(InputStream is) throws IOException {
-        ByteArrayOutputStream buf = new ByteArrayOutputStream();
-        byte[] chunk = new byte[4096];
-        int n;
-        while ((n = is.read(chunk)) != -1) {
-            buf.write(chunk, 0, n);
-        }
-        return buf.toString(StandardCharsets.UTF_8.name());
     }
 
     private static int parseIntParam(String v, int def) {
